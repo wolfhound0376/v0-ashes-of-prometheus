@@ -5365,6 +5365,7 @@ setTimeout(() => {
   for (const id of UI_PANELS){ const el = $(id); if (el){ el._wasOpen = !el.hidden; mo.observe(el, {attributes: true, attributeFilter: ["hidden"]}); } }
 }, 0);
 async function sfx(name, gain = .8, rate = 1){
+  if (awayMs()) return;                                 // out of sight: held sounds would all go off at once on the way back (the page's audio sleeps until it is seen)
   try {
     const ctx = audioCtx(); if (ctx.state === "suspended") await ctx.resume();
     const buf = await loadSfx(name); if (!buf) return;
@@ -26709,21 +26710,23 @@ let lastT = performance.now();
 // Stopped time (the DM's switch, the "time-stopped" world flag): the world's clock stands still, so
 // nobody moves, nothing animates, no line comes up and no timer runs out; the picture stays drawn.
 let timeStopped = false, pausedMs = 0;
-function frame(t){
+let drawnAt = performance.now();                                                       // when the browser last asked this page for a frame (awayMs)
+function frame(t){ drawnAt = performance.now(); try { frameStep(t); } finally { requestAnimationFrame(frame); } }   // (finally: one bad frame must not stop the world for good)
+function frameStep(t){
+  t = Math.max(t, lastT);                                                              // a step run while the page was away (awayWatch) may be a hair ahead of the browser's own clock for the frame
   const raw = Math.min(50, t - lastT); lastT = t;
   gameOverTick();
   bodyRemovalTick();   // a murdered prisoner goes out two guard cycles later (Sam, 2026-10-30)
   if ((timeStopped || GATHER.hold) && mode !== "load"){   // the DM stopped time, or this screen is gathering the party (GATHER)
- pausedMs += raw; draw(); updateOverlay(); tickMusic(raw / 1000); requestAnimationFrame(frame); return; }
+ pausedMs += raw; draw(); updateOverlay(); tickMusic(raw / 1000); return; }
   if (!cbt && quickTimeout) setQuick(false, true);                                     // a fight that ended some other way never keeps the fast clock
-  if (t < hitstopUntil && mode === "combat" && !(cbt && cbt.quick)){ pausedMs += raw; draw(); updateOverlay(); requestAnimationFrame(frame); return; }   // hit-stop: the world holds for a few frames on a blow
+  if (t < hitstopUntil && mode === "combat" && !(cbt && cbt.quick)){ pausedMs += raw; draw(); updateOverlay(); return; }   // hit-stop: the world holds for a few frames on a blow
   let slow = 1; if (t < slowUntil && t >= hitstopUntil && mode === "combat" && !(cbt && cbt.quick)){ slow = slowK; pausedMs += raw * (1 - slow); }   // the crit beat: the world's clock runs slow
   now = t - pausedMs; const dt = raw / 1000 * slow;
   if (mode !== "load"){ update(dt);
     if (cbt && cbt.quick) for (let i = 1; i < QUICK_SPEED; i++){ pausedMs -= raw; now += raw; update(dt); }   // quick resolve: the world runs QUICK_SPEED times a frame
     draw(); updateOverlay(); if (mode === "combat") placeMenu(); }
   tickMusic(raw / 1000);   // the music keeps real time through a slow beat
-  requestAnimationFrame(frame);
 }
 
 // ---------- ONE WORLD: every screen at the table walks the same Velkynvelve ----------
@@ -27321,15 +27324,43 @@ async function oneFightOpened(){
     if (j.fight && owSame(j.fight.plate, cur)){ abandonLocalFight(); enterMirror(j.fight); }
   } catch (e) { if (e.status === 503) FIGHT.failed = true; }        // no tables yet: this screen fights alone, as before
 }
+// THE FIGHT DOES NOT CHANGE HANDS FOR A GLANCE AWAY (Sam's playtest, 2026-11-25: the fight swapped between the two
+// screens 13 times in 45 minutes, and a turn starts again from its top at every swap). A browser stops asking a page for
+// frames the moment it is out of sight (another tab in front, the window minimised or covered), and the world's clock
+// ran only on those frames. So a player who looked at another tab stopped the fight for the table: nothing changed, so
+// nothing was sent, and after CLAIM_QUIET_MS the other screen took it over. walk_fight_msgs shows it: the silent screen
+// still answered a press within a second (its timers ran) while nobody on it moved a pixel (its frames did not).
+// Now, while this screen runs a fight or a scene that others are at the table for, a small worker (whose timer a browser
+// does not slow down out of sight) keeps the world stepping whenever the frames stop. Two limits, on purpose:
+//   - AWAY_MAX_MS. After about five minutes out of sight a browser holds a page's timers back to once a minute, and the
+//     fight would crawl. Before that this screen goes quiet, and a screen somebody is looking at carries the fight on.
+//   - ALONE, nothing changes: with nobody else at the table the fight waits for its player, as it always has.
+const AWAY_MS = 400, AWAY_MAX_MS = 240000, AWAY_STEP_MS = 50;
+const awayMs = () => { const d = performance.now() - drawnAt; return d > AWAY_MS ? d : 0; };
+const awayTooLong = () => awayMs() > AWAY_MAX_MS;
+let awayPulse = null;
+function awayWatch(){
+  if (awayPulse) return;
+  const stop = () => { const p = awayPulse; awayPulse = null; if (p) p.stop(); };
+  const beat = () => { if (!FIGHT.auth || !FIGHT.id){ stop(); return; } if (awayMs() && !awayTooLong() && othersAtTable().length) try { frameStep(performance.now()); } catch (e) { console.warn("[one-fight] away step", e); } };
+  const plain = () => { const t = setInterval(beat, AWAY_STEP_MS); awayPulse = {stop: () => clearInterval(t)}; };     // no worker here: a page's own timer, once a second out of sight
+  try {
+    const url = URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${AWAY_STEP_MS})`], {type: "text/javascript"})), w = new Worker(url);
+    w.onmessage = beat; w.onerror = () => { w.terminate(); if (awayPulse && awayPulse.w === w) plain(); };
+    awayPulse = {w, stop: () => { w.terminate(); URL.revokeObjectURL(url); }};
+  } catch (e) { plain(); }
+}
 function fightTick(){
   if (!FIGHT.auth || !FIGHT.id) return;
+  awayWatch();
+  if (awayTooLong()){ setTimeout(fightTick, 1000); return; }              // out of sight too long: quiet, so a screen in view may carry it on
   if (!FIGHT.scene && FIGHT.inLoop !== FIGHT.id){ FIGHT.inLoop = FIGHT.id; fightInputLoop(FIGHT.id); }
   try { fightTickBody(); } catch (e) { console.warn("[one-fight] tick", e && e.stack ? e.stack.slice(0, 300) : e); setTimeout(fightTick, 250); }
 }
 function fightTickBody(){
   if (FIGHT.scene && sceneOver()){ sceneEnd(); return; }             // WORLD EVENTS: a scene ends itself once it has played out
   fightWaitBadge();
-  const full = now - FIGHT.fullAt > 2500, actorsOut = [], gone = [];
+  const full = performance.now() - FIGHT.fullAt > 2500, actorsOut = [], gone = [];
   const list = FIGHT.scene ? sceneActors() : fightActors(), keys = new Set(list.map(akey));
   // the pose (place, frame) and the fight sheet are compared apart: a step does not resend hit points and slots
   for (const a of list){
@@ -27348,7 +27379,7 @@ function fightTickBody(){
   if (FIGHT.scene && full) body.scene = FIGHT.scene;
   if (actorsOut.length) body.actors = actorsOut;
   if (gone.length) body.gone = gone;
-  if (full) FIGHT.fullAt = now;
+  if (full) FIGHT.fullAt = performance.now();   // real time, not the world's: with time stopped by the DM the world's clock stands still, and a fight that sent nothing was taken over
   if (cbt){ const c = {id: cbt.id, round: cbt.round, idx: cbt.idx, order: cbt.order.map(akey), phase: cbt.phase, pend: enc(cbt.pend), boss: akey(cbt.boss), quick: !!cbt.quick, allies: (cbt.allies || []).map(akey), bystanders: (cbt.bystanders || []).map(akey)};
     const j = JSON.stringify(c); if (full || j !== FIGHT.cbtSig){ body.cbt = c; FIGHT.cbtSig = j; } }
   { const z = zonesNow(), j = JSON.stringify(z); if (full || j !== FIGHT.zoneSig){ body.zones = z; FIGHT.zoneSig = j; } }
@@ -27370,7 +27401,7 @@ function fightInputLoop(id){
   fightInputs().finally(() => setTimeout(() => fightInputLoop(id), 120));
 }
 async function fightInputs(){
-  if (!FIGHT.auth) return;                              // only the screen that runs the fight plays the presses (fightOvertaken)
+  if (!FIGHT.auth || awayTooLong()) return;             // only the screen that runs the fight plays the presses (fightOvertaken)
   try {
     const j = await fightGet(`?fight=${FIGHT.id}&kind=in&since=${FIGHT.inSince}`);
     for (const m of j.msgs || []){ FIGHT.inSince = Math.max(FIGHT.inSince, m.id); fightInput(m.by_key, m.body || {}); }
@@ -27510,7 +27541,7 @@ async function mirrorPoll(){
       setTimeout(mirrorPoll, 250); return;
     }
     // THE AUTHORITY WENT QUIET (a refresh there): once this screen holds the whole fight, it asks to carry it on
-    if (FIGHT.gotCbt && Date.now() - FIGHT.tickAt > CLAIM_QUIET_MS + 500 && Date.now() - FIGHT.claimTry > 3000){ if (await fightClaim()) return; }
+    if (FIGHT.gotCbt && !awayTooLong() && Date.now() - FIGHT.tickAt > CLAIM_QUIET_MS + 500 && Date.now() - FIGHT.claimTry > 3000){ if (await fightClaim()) return; }
   } catch (e) { console.warn("[one-fight] mirror", e && e.stack ? e.stack.slice(0, 300) : e); }
   setTimeout(mirrorPoll, 250);
 }
