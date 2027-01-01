@@ -1,0 +1,322 @@
+{
+ "area": null,
+ "watch": null,
+ "gate": null,
+ "rotations": 0,
+ "jorlanOnDuty": false,
+ "jorlanPledge": null,
+ "npcLanguages": {
+  "Jimjar": "Common, Gnomish, Terran, Undercommon",
+  "Prince Derendil": "Elvish, Undercommon",
+  "Eldeth Feldrun": "Common, Dwarvish",
+  "Ilvara Mizzrym": "Elvish, Undercommon, Common",
+  "Ront": "Common, Orc, Undercommon",
+  "Liana": "Elvish",
+  "Drow Guard": "Elvish, Undercommon",
+  "Jorlan Duskryn": "Elvish, Undercommon, Common",
+  "Shoor Vandree": "Elvish, Undercommon"
+ },
+ "updatedAt": "2027-01-01T00:00:00.000Z",
+ "present": [],
+ "gone": [],
+ "run": 91,
+ "seated": [
+  {
+   "id": "d00aa5b8-ced1-477d-9ec8-0861cca55498",
+   "name": "Fifi of Waterdeep",
+   "dm": false,
+   "level": 1,
+   "sheet": {
+    "name": "Fifi of Waterdeep",
+    "cls": "Rogue",
+    "level": 1,
+    "race": "human",
+    "hp": 8,
+    "hpNow": 8,
+    "xp": 0,
+    "ac": 13,
+    "init": 3,
+    "speed": 30,
+    "strScore": 8,
+    "mods": {
+     "str": -1,
+     "dex": 3,
+     "con": 0,
+     "int": 1,
+     "wis": 1,
+     "cha": 1
+    },
+    "saves": {
+     "str": -1,
+     "dex": 5,
+     "con": 0,
+     "int": 3,
+     "wis": 1,
+     "cha": 1
+    },
+    "skills": {
+     "sleightOfHand": 7,
+     "medicine": 1,
+     "stealth": 7,
+     "athletics": 1,
+     "perception": 1,
+     "investigation": 3,
+     "thievesTools": 5,
+     "animalHandling": 1
+    },
+    "lore": {
+     "investigation": {
+      "mod": 3,
+      "level": "proficient"
+     },
+     "arcana": {
+      "mod": 1,
+      "level": ""
+     },
+     "religion": {
+      "mod": 1,
+      "level": ""
+     },
+     "nature": {
+      "mod": 1,
+      "level": ""
+     },
+     "history": {
+      "mod": 1,
+      "level": ""
+     }
+    },
+    "tools": {
+     "alchemist": 3,
+     "poisoner": null,
+     "herbalism": null
+    },
+    "attacks": [
+     {
+      "name": "Unarmed Strike",
+      "hit": 1,
+      "dmg": "1",
+      "type": "bludgeoning",
+      "reach": 5
+     }
+    ],
+    "magic": null,
+    "prof": 2,
+    "feats": [],
+    "conditions": []
+   },
+   "languages": "Common, Goblin, Thieves' Cant, Undercommon",
+   "conditions": []
+  },
+  {
+   "id": "51e4202d-b4d5-4658-a9c1-6102713e77f1",
+   "name": "Kenta of Neverwinter",
+   "dm": false,
+   "level": 1,
+   "sheet": {
+    "name": "Kenta of Neverwinter",
+    "cls": "Sorcerer",
+    "level": 1,
+    "race": "half-elf",
+    "hp": 8,
+    "hpNow": 8,
+    "xp": 0,
+    "ac": 10,
+    "init": 0,
+    "speed": 30,
+    "strScore": 12,
+    "mods": {
+     "str": 1,
+     "dex": 0,
+     "con": 2,
+     "int": -1,
+     "wis": -1,
+     "cha": 3
+    },
+    "saves": {
+     "str": 1,
+     "dex": 0,
+     "con": 4,
+     "int": -1,
+     "wis": -1,
+     "cha": 5
+    },
+    "skills": {
+     "sleightOfHand": 0,
+     "medicine": -1,
+     "stealth": 2,
+     "athletics": 1,
+     "perception": -1,
+     "investigation": -1,
+     "thievesTools": 0,
+     "animalHandling": 1
+    },
+    "lore": {
+     "investigation": {
+      "mod": -1,
+      "level": ""
+     },
+     "arcana": {
+      "mod": -1,
+      "level": ""
+     },
+     "religion": {
+      "mod": -1,
+      "level": ""
+     },
+     "nature": {
+      "mod": -1,
+      "level": ""
+     },
+     "history": {
+      "mod": -1,
+      "level": ""
+     }
+    },
+    "tools": {
+     "alchemist": null,
+     "poisoner": null,
+     "herbalism": null
+    },
+    "attacks": [
+     {
+      "name": "Unarmed Strike",
+      "hit": 3,
+      "dmg": "2",
+      "type": "bludgeoning",
+      "reach": 5
+     }
+    ],
+    "magic": {
+     "dc": 13,
+     "hit": 5,
+     "mod": 3,
+     "slots": {
+      "1": 2
+     },
+     "cantrips": [
+      "Ray of Frost",
+      "Shocking Grasp",
+      "Minor Illusion",
+      "Chill Touch"
+     ],
+     "prepared": [
+      "Disguise Self",
+      "Fog Cloud"
+     ]
+    },
+    "prof": 2,
+    "feats": [],
+    "conditions": []
+   },
+   "languages": "Common, Elvish",
+   "conditions": []
+  },
+  {
+   "id": "614cac3d-f119-4b35-af78-766ddb510619",
+   "name": "Gandalf",
+   "dm": false,
+   "level": 1,
+   "sheet": {
+    "name": "Gandalf",
+    "cls": "Wizard",
+    "level": 1,
+    "race": "half-elf",
+    "hp": 6,
+    "hpNow": 6,
+    "xp": 0,
+    "ac": 10,
+    "init": 0,
+    "speed": 30,
+    "strScore": 10,
+    "mods": {
+     "str": 0,
+     "dex": 0,
+     "con": 0,
+     "int": 3,
+     "wis": 3,
+     "cha": 1
+    },
+    "saves": {
+     "str": 0,
+     "dex": 0,
+     "con": 0,
+     "int": 5,
+     "wis": 5,
+     "cha": 1
+    },
+    "skills": {
+     "sleightOfHand": 0,
+     "medicine": 3,
+     "stealth": 0,
+     "athletics": 0,
+     "perception": 3,
+     "investigation": 3,
+     "thievesTools": 0,
+     "animalHandling": 3
+    },
+    "lore": {
+     "investigation": {
+      "mod": 3,
+      "level": ""
+     },
+     "arcana": {
+      "mod": 5,
+      "level": "proficient"
+     },
+     "religion": {
+      "mod": 3,
+      "level": ""
+     },
+     "nature": {
+      "mod": 3,
+      "level": ""
+     },
+     "history": {
+      "mod": 5,
+      "level": "proficient"
+     }
+    },
+    "tools": {
+     "alchemist": null,
+     "poisoner": null,
+     "herbalism": null
+    },
+    "attacks": [
+     {
+      "name": "Unarmed Strike",
+      "hit": 2,
+      "dmg": "1",
+      "type": "bludgeoning",
+      "reach": 5
+     }
+    ],
+    "magic": {
+     "dc": 13,
+     "hit": 5,
+     "mod": 3,
+     "slots": {
+      "1": 2
+     },
+     "cantrips": [
+      "Fire Bolt",
+      "Mage Hand",
+      "Ray of Frost"
+     ],
+     "prepared": [
+      "Chromatic Orb",
+      "Shield",
+      "Magic Missile",
+      "Thunderwave"
+     ]
+    },
+    "prof": 2,
+    "feats": [],
+    "conditions": []
+   },
+   "languages": "Common, Elvish",
+   "conditions": []
+  }
+ ],
+ "rehearseHero": null
+}

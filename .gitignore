@@ -29,3 +29,6 @@ __pycache__/
 
 # Generated prop art awaiting review (scripts/props/regen_props_hd.py)
 scripts/props/out/
+
+# What the playtester saw (scripts/playtest/run.mjs): logs and results, this machine only
+playtest-runs/
