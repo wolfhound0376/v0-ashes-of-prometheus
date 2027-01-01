@@ -80,8 +80,11 @@ Supabase vars; the full set is in §6.
 > **`pnpm lint` does not work.** The script is `eslint .` but no ESLint config exists in
 > the repo. The `eslint-disable-next-line` comments in source are vestigial.
 
-> **There are no tests.** No runner, no CI, no fixtures. Verification is manual, against
-> the checklists the plan docs carry.
+> **Tests: `node scripts/playtest/run.mjs`** runs the unit tests and the two-screen browser tests in
+> `scripts/one-world/`, gives each a verdict and ranks what to fix (`--only fight,pen` for a few of them;
+> a full run takes about ten minutes). CI runs only `tsc`, so nothing else tells you a change broke one of
+> these. Some were already red on `main` on 2027-01-01, and at least one of those is a test that did not keep up
+> with the game: run the same test on `main` before blaming your change or the game.
 
 ---
 
